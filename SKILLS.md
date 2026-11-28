@@ -1,7 +1,7 @@
 ---
 name: senangwebs-tour
 description: A-Frame based 360-degree virtual tour system with a visual no-code editor and a lightweight embeddable viewer.
-version: 1.0.20
+version: 1.0.21
 package: senangwebs-tour
 ---
 
@@ -10,15 +10,35 @@ package: senangwebs-tour
 ## Quick Reference
 
 - **Purpose**: 360-degree virtual tour viewer and visual editor built on A-Frame WebVR
-- **Entry**: `dist/swt.js`
+- **Entry**: `src/index.js` (viewer) and `src/editor/editor-entry.js` (editor) → `dist/swt.js` (browser), `dist/swt.cjs` (main), `dist/swt.esm.js` (module), `dist/swt.min.js`, `dist/swt-editor.js`, `dist/swt-editor.min.js`, `dist/swt-editor.css`, `dist/swt-editor.min.css`
+- **Global**: `SWT` (namespace; the viewer class is `SWT.Tour`)
 - **Dependencies**: `@bookklik/senangstart-icons`; peer: `aframe ^1.7.1`
-- **Scripts**: `npm run build` (rollup), `npm run dev` (rollup watch), `npm run serve` (http-server)
+- **Scripts**: `npm run build`, `npm run dev`, `npm run serve`
 
 ## Workflow
 
-Start in `C:\wamp64\www\sw-libraries\senangwebs-tour`. Read `README.md`, `package.json`, and touched source files. Match existing patterns, CSS prefix `swt-`. **A-Frame/WebVR library — verify 360 rendering and hotspot interaction after changes.**
+Work from the repository root. Read `README.md`, `package.json`, and the source files you will touch before editing. Match existing patterns and the `swt-` CSS prefix. **A-Frame/WebVR library — verify 360 rendering and hotspot interaction after changes.**
 
-## JavaScript API — Viewer
+More detailed guides live in `.agent/skills/`: `architecture.md`, `tour_creation.md`, and `editor_development.md`.
+
+## HTML Data Attributes
+
+Editor markup:
+
+| Attribute | Description | Default |
+|---|---|---|
+| `data-swt-editor` | Marks the editor container (required) | - |
+| `data-swt-auto-init` | Auto-initialize on DOMContentLoaded | `false` |
+| `data-swt-project-name` | Initial project name | `"Untitled Tour"` |
+| `data-swt-auto-save` | Enable LocalStorage auto-save | `false` |
+| `data-swt-auto-save-interval` | Auto-save interval (milliseconds) | `30000` |
+| `data-swt-scene-list` | Scene list panel container | - |
+| `data-swt-preview-area` | A-Frame preview container | - |
+| `data-swt-properties-panel` | Hotspot properties panel | - |
+
+## JavaScript API
+
+### Viewer
 
 ```js
 const tour = new SWT.Tour(sceneElement, config)
@@ -31,10 +51,23 @@ tour.destroy()
 tour.addEventListener('tour-started' | 'scene-loading' | 'scene-loaded' | 'hotspot-activated', callback)
 ```
 
-`start()` and `navigateTo()` return promises. A tour instance can be restarted by
-calling `start()` again, including after `destroy()`. `destroy()` is idempotent.
+`start()` and `navigateTo()` return promises. A tour instance can be restarted by calling `start()` again, including after `destroy()`. `destroy()` is idempotent.
 
-### Scene/Hotspot Data Model
+### Editor
+
+```js
+// Editor classes
+TourEditor              // main editor controller
+SceneManagerEditor      // scene CRUD
+HotspotEditor           // hotspot placement/editing
+PreviewController       // live preview
+UIController            // UI panels
+ProjectStorageManager   // save/load projects
+ExportManager           // export to JSON or standalone HTML
+```
+
+## Scene/Hotspot Data Model
+
 ```js
 {
   scenes: [{
@@ -49,19 +82,6 @@ calling `start()` again, including after `destroy()`. `destroy()` is idempotent.
     }]
   }]
 }
-```
-
-## JavaScript API — Editor
-
-```js
-// Editor classes
-TourEditor              // main editor controller
-SceneManagerEditor      // scene CRUD
-HotspotEditor           // hotspot placement/editing
-PreviewController       // live preview
-UIController            // UI panels
-ProjectStorageManager   // save/load projects
-ExportManager           // export to JSON or standalone HTML
 ```
 
 ## Focus Areas
@@ -80,6 +100,7 @@ ExportManager           // export to JSON or standalone HTML
 - Preserve viewer lifecycle behavior: repeated `start()` calls and `start()` after `destroy()` must work
 - Keep `destroy()` safe to call more than once
 - A-Frame is a peer dependency — never bundle it; declare clearly
+- Keep the version comment in `src/index.js` in sync with `package.json`
 - Test 360 rendering on desktop and mobile browsers
 - Verify hotspot click accuracy at various viewport sizes
 - Editor state persistence: save/load must maintain scene order, hotspot positions
@@ -90,3 +111,7 @@ ExportManager           // export to JSON or standalone HTML
 npm run build      # rollup build
 npm run serve      # http-server on port 8080 for manual testing
 ```
+
+There is no unit test script yet.
+
+Ask the user before running any unit tests, including scripts that run them, unless they have already allowed it in this session.

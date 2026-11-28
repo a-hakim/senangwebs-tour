@@ -5094,7 +5094,7 @@
       }
     }
 
-    var version = "1.0.21";
+    var version = "1.0.22";
     var packageInfo = {
     	version: version};
 

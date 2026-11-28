@@ -1027,7 +1027,7 @@ class IconRenderer {
 
 /**
  * SenangWebs Tour (SWT) - Main Library Entry Point
- * Version 1.0.3
+ * Version 1.0.22
  */
 
 
